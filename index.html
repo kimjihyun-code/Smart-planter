@@ -8009,5 +8009,24 @@ b.addEventListener('click',function(){var s=Number(st.getAttribute('data-step')|
 new MutationObserver(lab).observe(st,{attributes:true,attributeFilter:['data-step']});lab();
 }catch(e){}})();
 </script>
+<script>
+(function(){try{
+var nf=document.getElementById('wyNotif');if(!nf)return;
+var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+var ctx=null;
+function get(){if(!ctx)ctx=new AC();return ctx}
+function unlock(){try{var c=get();if(c.state==='suspended')c.resume()}catch(e){}}
+['pointerdown','keydown','touchstart','click'].forEach(function(ev){window.addEventListener(ev,unlock,{passive:true})});
+function note(c,f,t,d,v){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ var o2=c.createOscillator(),g2=c.createGain();o2.type='triangle';o2.frequency.value=f*2;g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(v*0.25,t+0.012);g2.gain.exponentialRampToValueAtTime(0.0001,t+d*0.6);
+ o.connect(g).connect(c.destination);o2.connect(g2).connect(c.destination);o.start(t);o2.start(t);o.stop(t+d+0.05);o2.stop(t+d+0.05)}
+function chime(){var c=get();var go=function(){var t=c.currentTime+0.02;note(c,1318.5,t,0.7,0.2);note(c,1568,t+0.13,0.7,0.2);note(c,2093,t+0.26,1.1,0.18)};
+ if(c.state==='running')go();else c.resume().then(go).catch(function(){})}
+var was=false;
+new MutationObserver(function(){var on=nf.classList.contains('is-in');if(on&&!was)chime();was=on}).observe(nf,{attributes:true,attributeFilter:['class']});
+window.__pitoChime=chime;
+}catch(e){}})();
+</script>
 </body>
 </html>
